@@ -1,5 +1,7 @@
 """ComfyBridge — ComfyUI 워크플로우 실행 클라이언트 (async)."""
 
+from __future__ import annotations
+
 import json
 import logging
 import uuid
@@ -79,7 +81,7 @@ class ComfyBridge:
             # 결과 수집
             outputs = await self._collect_outputs(session, prompt_id)
 
-        return BridgeResult(outputs)
+        return BridgeResult(outputs, base_url=self.base_url, timeout=self.timeout.total or 300.0)
 
     async def upload_image(
         self,
