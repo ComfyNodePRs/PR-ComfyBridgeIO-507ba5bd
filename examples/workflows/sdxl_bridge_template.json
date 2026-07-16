@@ -1,0 +1,4 @@
+{
+  "__comment": "이 파일은 예시 템플릿입니다. ComfyUI에서 실제 워크플로우를 API Format으로 내보내 교체하세요.",
+  "__instructions": "Bridge Input 노드와 Bridge Output 노드를 연결한 뒤 Save (API Format)으로 내보내세요."
+}

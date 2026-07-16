@@ -1,0 +1,30 @@
+{
+  "1": {
+    "class_type": "BridgeInputSTRING",
+    "inputs": {
+      "name": "prompt",
+      "value": "default prompt"
+    }
+  },
+  "2": {
+    "class_type": "BridgeInputINT",
+    "inputs": {
+      "name": "steps",
+      "value": 20
+    }
+  },
+  "3": {
+    "class_type": "BridgeInputFLOAT",
+    "inputs": {
+      "name": "cfg",
+      "value": 7.0
+    }
+  },
+  "9": {
+    "class_type": "BridgeOutput",
+    "inputs": {
+      "name": "output_image",
+      "value": ["8", 0]
+    }
+  }
+}
