@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, Optional, Union
 
 from .bridge import ComfyBridge
 from .result import BridgeResult
@@ -26,11 +26,46 @@ class ComfyBridgeSync:
 
     def run(
         self,
-        workflow: str | dict | Path,
-        inputs: dict[str, Any] | None = None,
-        progress_callback: Callable[[float], None] | None = None,
+        workflow: Union[str, dict, Path],
+        inputs: Optional[Dict[str, Any]] = None,
+        progress_callback: Optional[Callable[[float], None]] = None,
+        preview_callback: Optional[Callable[[bytes, int, int], None]] = None,
     ) -> BridgeResult:
-        return asyncio.run(self._bridge.run(workflow, inputs, progress_callback))
+        return asyncio.run(self._bridge.run(workflow, inputs, progress_callback, preview_callback))
 
-    def upload_image(self, image: bytes | str | Path, filename: str = "input.png") -> str:
+    def run_batch(
+        self,
+        workflow: Union[str, dict, Path],
+        inputs: list[Dict[str, Any]],
+        mode: str = "auto",
+        max_concurrent: int = 4,
+    ) -> list[BridgeResult]:
+        return asyncio.run(self._bridge.run_batch(workflow, inputs, mode, max_concurrent))
+
+    def chain(
+        self,
+        workflows: list[tuple[Union[str, dict, Path], Dict[str, Any]]],
+        progress_callback: Optional[Callable[[float], None]] = None,
+    ) -> BridgeResult:
+        return asyncio.run(self._bridge.chain(workflows, progress_callback))
+
+    def upload_image(self, image: Union[bytes, str, Path], filename: str = "input.png") -> str:
         return asyncio.run(self._bridge.upload_image(image, filename))
+
+    def upload_audio(self, audio: Union[bytes, str, Path], filename: str = "input.wav") -> str:
+        return asyncio.run(self._bridge.upload_audio(audio, filename))
+
+    def upload_video(self, video: Union[bytes, str, Path], filename: str = "input.mp4") -> str:
+        return asyncio.run(self._bridge.upload_video(video, filename))
+
+    def upload_file(self, file_path: Union[str, Path], upload_type: str = "input") -> str:
+        return asyncio.run(self._bridge.upload_file(file_path, upload_type))
+
+    def get_schema(self, workflow: Union[str, dict, Path]) -> Dict[str, Any]:
+        return self._bridge.get_schema(workflow)
+
+    def new_cache(self, max_size: int = 100, ttl: float = 3600.0):
+        return self._bridge.new_cache(max_size, ttl)
+
+    def get_queue_status(self) -> Dict:
+        return asyncio.run(self._bridge.get_queue_status())

@@ -20,6 +20,12 @@
       "value": 7.0
     }
   },
+  "5": {
+    "class_type": "BridgeInputANY",
+    "inputs": {
+      "name": "dynamic_input"
+    }
+  },
   "9": {
     "class_type": "BridgeOutput",
     "inputs": {

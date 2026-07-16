@@ -3,7 +3,7 @@ name = "comfybridgeio"
 version = "0.1.0"
 description = "ComfyUI dynamic I/O bridge for AI agents"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 keywords = ["comfyui", "stable-diffusion", "ai-agent", "workflow-automation"]
 classifiers = [
@@ -27,6 +27,12 @@ dev = [
     "pytest-mock>=3.12.0",
     "aioresponses>=0.7.6",
 ]
+
+[project.scripts]
+comfybridge = "comfybridgeio.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["client", "nodes", "examples"]
 
 [build-system]
 requires = ["hatchling"]

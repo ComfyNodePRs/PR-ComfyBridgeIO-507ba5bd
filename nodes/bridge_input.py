@@ -9,6 +9,8 @@ inputs.name 과 입력 딕셔너리 키를 매칭한 뒤 inputs.value를 패치�
 - BridgeInputANY    : 어떤 타입이든 받는 범용 노드 (연결 포트만)
 """
 
+from typing import Dict, Type
+
 from .any_type import ANY
 
 SUPPORTED_TYPES = {
@@ -112,11 +114,46 @@ class BridgeInputANY:
         return (value,)
 
 
+class BridgeInputSEED:
+    """
+    시드 값을 유연하게 제어하는 BridgeInput.
+
+    모드 선택:
+    - "fixed": 정해진 시드 값 사용 (value 위젯)
+    - "increment": 배치 실행 시 시드를 1씩 증가
+    - "random": ComfyUI의 난수 생성기 사용
+
+    사용 사례:
+    - 반복 가능한 결과: fixed 모드
+    - 다양한 변형 생성: increment 또는 random 모드
+    """
+    CATEGORY = "ComfyBridgeIO"
+    FUNCTION = "get_seed"
+    RETURN_TYPES = ("INT",)
+    RETURN_NAMES = ("seed",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "name": ("STRING", {"default": "seed"}),
+                "mode": (["fixed", "increment", "random"], {"default": "fixed"}),
+                "value": ("INT", {"default": 0, "min": 0, "max": 2**31-1}),
+            }
+        }
+
+    def get_seed(self, name: str, mode: str, value: int) -> tuple:
+        # 클라이언트가 mode와 value를 관리
+        # 워크플로우에서는 단순히 value를 반환
+        return (value,)
+
+
 # 모든 타입의 BridgeInput 클래스를 미리 생성
-BRIDGE_INPUT_CLASSES: dict[str, type] = {}
+BRIDGE_INPUT_CLASSES: Dict[str, Type] = {}
 for _type_name, (_comfy_type, _widget_cfg) in SUPPORTED_TYPES.items():
     _cls = make_bridge_input(_type_name, _comfy_type, _widget_cfg)
     BRIDGE_INPUT_CLASSES[f"BridgeInput{_type_name}"] = _cls
 
-# BridgeInputANY 추가
+# BridgeInputANY와 BridgeInputSEED 추가
 BRIDGE_INPUT_CLASSES["BridgeInputANY"] = BridgeInputANY
+BRIDGE_INPUT_CLASSES["BridgeInputSEED"] = BridgeInputSEED

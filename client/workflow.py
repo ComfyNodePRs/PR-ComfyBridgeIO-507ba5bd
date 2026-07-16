@@ -3,14 +3,14 @@
 import copy
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, Tuple, Union
 
 from .types import convert_value
 
 BRIDGE_INPUT_PREFIX = "BridgeInput"
 
 
-def load_workflow(source: str | dict | Path) -> dict:
+def load_workflow(source: Union[str, dict, Path]) -> dict:
     """워크플로우를 파일 경로 또는 dict로 로드한다."""
     if isinstance(source, dict):
         return source
@@ -19,7 +19,7 @@ def load_workflow(source: str | dict | Path) -> dict:
         return json.load(f)
 
 
-def find_bridge_inputs(workflow: dict) -> dict[str, tuple[str, str]]:
+def find_bridge_inputs(workflow: dict) -> Dict[str, Tuple[str, str]]:
     """
     워크플로우에서 BridgeInput 노드를 탐색한다.
 
@@ -27,7 +27,7 @@ def find_bridge_inputs(workflow: dict) -> dict[str, tuple[str, str]]:
         { "input_name": (node_id, type_name) }
         예: { "prompt": ("1", "STRING"), "steps": ("3", "INT"), "image": ("5", "ANY") }
     """
-    result: dict[str, tuple[str, str]] = {}
+    result: Dict[str, Tuple[str, str]] = {}
     for node_id, node in workflow.items():
         if not isinstance(node, dict):
             continue
@@ -40,7 +40,7 @@ def find_bridge_inputs(workflow: dict) -> dict[str, tuple[str, str]]:
     return result
 
 
-def patch_inputs(workflow: dict, inputs: dict[str, Any]) -> dict:
+def patch_inputs(workflow: dict, inputs: Dict[str, Any]) -> dict:
     """
     원본 워크플로우를 deepcopy 후 BridgeInput 노드의 value를 패치한다.
 

@@ -6,7 +6,7 @@ import base64
 import io
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional, Union
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class BridgeResult:
 
     def __init__(
         self,
-        outputs: dict[str, Any],
+        outputs: Dict[str, Any],
         base_url: str = "",
         timeout: float = 300.0,
     ):
@@ -45,11 +45,11 @@ class BridgeResult:
         """이름으로 결과 메타데이터를 반환한다."""
         return self._outputs.get(name, default)
 
-    def keys(self) -> list[str]:
+    def keys(self) -> List[str]:
         """사용 가능한 출력 이름 목록."""
         return list(self._outputs.keys())
 
-    def type_of(self, name: str) -> str | None:
+    def type_of(self, name: str) -> Optional[str]:
         """출력 타입 반환 ('image', 'audio', 'video', 'latent', 'str', ...)"""
         value = self._outputs.get(name)
         if value is None:
@@ -152,7 +152,7 @@ class BridgeResult:
 
         raise ValueError(f"'{name}' has no downloadable data: {value}")
 
-    async def save(self, name: str, path: str | Path) -> Path:
+    async def save(self, name: str, path: Union[str, Path]) -> Path:
         """
         결과를 파일로 저장한다.
 
@@ -181,7 +181,7 @@ class BridgeResult:
 
     # ── 편의 메서드 ──────────────────────────────────────────
 
-    def info(self, name: str) -> dict:
+    def info(self, name: str) -> Dict:
         """출력의 메타데이터를 반환한다 (크기, 포맷, URL 등)."""
         value = self._outputs.get(name)
         if isinstance(value, dict):
@@ -189,7 +189,7 @@ class BridgeResult:
             return {k: v for k, v in value.items() if k != "data"}
         return {"value": value, "__type__": type(value).__name__}
 
-    def summary(self) -> dict:
+    def summary(self) -> Dict:
         """모든 출력의 요약 정보를 반환한다."""
         return {name: self.info(name) for name in self.keys()}
 

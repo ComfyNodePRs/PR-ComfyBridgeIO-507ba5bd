@@ -1,8 +1,10 @@
+from typing import Dict, Type
+
 from .bridge_input import BRIDGE_INPUT_CLASSES, SUPPORTED_TYPES, BridgeInputANY
 from .bridge_output import BridgeOutput
 
-NODE_CLASS_MAPPINGS: dict[str, type] = {}
-NODE_DISPLAY_NAME_MAPPINGS: dict[str, str] = {}
+NODE_CLASS_MAPPINGS: Dict[str, Type] = {}
+NODE_DISPLAY_NAME_MAPPINGS: Dict[str, str] = {}
 
 # BridgeInput 타입별 등록 (BridgeInputANY 포함)
 for node_id, cls in BRIDGE_INPUT_CLASSES.items():

@@ -23,6 +23,7 @@
         { "class_type": "BridgeInputVAE",           "display_name": "Bridge Input (VAE)" },
         { "class_type": "BridgeInputCONDITIONING",  "display_name": "Bridge Input (CONDITIONING)" },
         { "class_type": "BridgeInputANY",           "display_name": "Bridge Input (ANY ✦)" },
+        { "class_type": "BridgeInputSEED",          "display_name": "Bridge Input (SEED)" },
         { "class_type": "BridgeOutput",             "display_name": "Bridge Output" }
       ]
     }
