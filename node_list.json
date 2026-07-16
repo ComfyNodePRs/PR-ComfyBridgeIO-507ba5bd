@@ -1,0 +1,30 @@
+{
+  "custom_nodes": [
+    {
+      "author": "cbpark84",
+      "title": "ComfyBridgeIO",
+      "id": "comfybridgeio",
+      "reference": "https://github.com/cbpark84/ComfyBridgeIO",
+      "files": [
+        "https://github.com/cbpark84/ComfyBridgeIO"
+      ],
+      "install_type": "git-clone",
+      "description": "ComfyUI dynamic I/O bridge — inject any input and retrieve any output from workflows. Designed for AI agent integration.",
+      "node_list": [
+        { "class_type": "BridgeInputSTRING",       "display_name": "Bridge Input (STRING)" },
+        { "class_type": "BridgeInputINT",           "display_name": "Bridge Input (INT)" },
+        { "class_type": "BridgeInputFLOAT",         "display_name": "Bridge Input (FLOAT)" },
+        { "class_type": "BridgeInputBOOLEAN",       "display_name": "Bridge Input (BOOLEAN)" },
+        { "class_type": "BridgeInputIMAGE",         "display_name": "Bridge Input (IMAGE)" },
+        { "class_type": "BridgeInputMASK",          "display_name": "Bridge Input (MASK)" },
+        { "class_type": "BridgeInputLATENT",        "display_name": "Bridge Input (LATENT)" },
+        { "class_type": "BridgeInputMODEL",         "display_name": "Bridge Input (MODEL)" },
+        { "class_type": "BridgeInputCLIP",          "display_name": "Bridge Input (CLIP)" },
+        { "class_type": "BridgeInputVAE",           "display_name": "Bridge Input (VAE)" },
+        { "class_type": "BridgeInputCONDITIONING",  "display_name": "Bridge Input (CONDITIONING)" },
+        { "class_type": "BridgeInputANY",           "display_name": "Bridge Input (ANY ✦)" },
+        { "class_type": "BridgeOutput",             "display_name": "Bridge Output" }
+      ]
+    }
+  ]
+}

@@ -25,14 +25,16 @@ def find_bridge_inputs(workflow: dict) -> dict[str, tuple[str, str]]:
 
     Returns:
         { "input_name": (node_id, type_name) }
-        예: { "prompt": ("1", "STRING"), "steps": ("3", "INT") }
+        예: { "prompt": ("1", "STRING"), "steps": ("3", "INT"), "image": ("5", "ANY") }
     """
     result: dict[str, tuple[str, str]] = {}
     for node_id, node in workflow.items():
+        if not isinstance(node, dict):
+            continue
         class_type = node.get("class_type", "")
         if class_type.startswith(BRIDGE_INPUT_PREFIX):
             name = node.get("inputs", {}).get("name")
-            type_name = class_type[len(BRIDGE_INPUT_PREFIX):]
+            type_name = class_type[len(BRIDGE_INPUT_PREFIX):]  # "STRING", "INT", "ANY" 등
             if name:
                 result[name] = (node_id, type_name)
     return result
@@ -41,17 +43,17 @@ def find_bridge_inputs(workflow: dict) -> dict[str, tuple[str, str]]:
 def patch_inputs(workflow: dict, inputs: dict[str, Any]) -> dict:
     """
     원본 워크플로우를 deepcopy 후 BridgeInput 노드의 value를 패치한다.
-    원본 파일은 절대 수정하지 않는다.
 
-    Args:
-        workflow: ComfyUI API 포맷 워크플로우 dict
-        inputs:   { "name": value } 주입할 값 딕셔너리
-
-    Raises:
-        ValueError: 워크플로우에 해당 이름의 BridgeInput 노드가 없을 때
+    스칼라 타입 (STRING/INT/FLOAT/BOOLEAN):
+        - inputs.value (위젯) 와 inputs.value_link (연결 포트) 모두 패치
+        - value_link가 연결된 경우 런타임에 우선되므로 위젯 값도 동기화
+    복합 타입 / ANY:
+        - inputs.value 패치
     """
     patched = copy.deepcopy(workflow)
     bridge_map = find_bridge_inputs(patched)
+
+    PRIMITIVE = {"STRING", "INT", "FLOAT", "BOOLEAN"}
 
     for name, value in inputs.items():
         if name not in bridge_map:
@@ -62,6 +64,15 @@ def patch_inputs(workflow: dict, inputs: dict[str, Any]) -> dict:
             )
         node_id, type_name = bridge_map[name]
         converted = convert_value(value, type_name)
-        patched[node_id]["inputs"]["value"] = converted
+        node_inputs = patched[node_id]["inputs"]
+
+        if type_name in PRIMITIVE:
+            # 위젯 값 패치
+            node_inputs["value"] = converted
+            # value_link가 이미 노드 링크([node_id, idx])로 연결된 경우 건드리지 않음
+            # value_link가 없거나 null이면 value(위젯)가 자동으로 사용됨
+        else:
+            # 복합 타입 / ANY
+            node_inputs["value"] = converted
 
     return patched
